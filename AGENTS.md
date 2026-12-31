@@ -16,3 +16,6 @@ Develop and evaluate an independent, streaming-native adaptation of OmniVoice. P
 - Give every benchmarked candidate a unique semantic version (start at v0.1.0; use prerelease identifiers for experimental trials, e.g. v0.1.0-exp.1). Record version, commit SHA, configuration, checkpoint hash and benchmark report. Create and push an annotated git tag for each tested candidate; distinguish experimental tags from verified releases.
 - Maintain a changelog and benchmark results. Include clear acceptance criteria and compare candidates against the pinned baseline. A GitHub release must accurately identify what was tested and must not include private data or unlicensed model assets.
 - Only promote a qualified release to Guftara after verified Urdu/multilingual quality, latency, continuous-stream behavior and licensing checks. No production integration by default.
+
+## Planning records
+- Execute [Milestone 1](docs/milestones/MILESTONE-01.md), then [Milestone 2](docs/milestones/MILESTONE-02.md). Each milestone links its own ADRs. Keep [the ADR board](docs/BOARD.md) synchronized with actual evidence and dependency status (Pending, Completed, Deprecated). Commit and push plan/board updates; tag tested candidates, not documentation-only changes.
