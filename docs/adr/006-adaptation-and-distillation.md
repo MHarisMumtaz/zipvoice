@@ -1,10 +1,13 @@
 # ADR 006 — Matched adaptation and distillation comparison
 
-Status: Pending
+Status: Deprecated
+Superseded by: [008 — Training-free streaming experiments](008-training-free-streaming-experiments.md)
 Milestone: [2](../milestones/MILESTONE-02.md)
 Dependencies: [002](002-streaming-contract-and-benchmarks.md), [003](003-block-causal-diffusion.md), [004](004-stateful-text-and-codec-stream.md), [005](005-weight-space-programming.md)
 
 ## Context
+This proposal was superseded before implementation because the research direction excludes fine-tuning, training and distillation. The original proposal is retained below as history; none of its training work is authorized. Use ADR 008 instead.
+
 An architecture-only mask change and direct weight edits may degrade speech because original training was non-causal. A conventional adaptation control is required to assess WSP honestly.
 
 ## Decision

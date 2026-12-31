@@ -2,7 +2,7 @@
 
 Status: Pending
 Milestone: [2](../milestones/MILESTONE-02.md)
-Dependencies: [002](002-streaming-contract-and-benchmarks.md), [004](004-stateful-text-and-codec-stream.md), [005](005-weight-space-programming.md), [006](006-adaptation-and-distillation.md)
+Dependencies: [002](002-streaming-contract-and-benchmarks.md), [004](004-stateful-text-and-codec-stream.md), [008](008-training-free-streaming-experiments.md); [005](005-weight-space-programming.md) if weight edits are used
 
 ## Context
 Research needs traceability and honest no-go outcomes. A tested candidate and a usable production release are different things.

@@ -8,6 +8,8 @@ Dependencies: [001](001-isolated-research-baseline.md), [002](002-streaming-cont
 OmniVoice predicts a masked acoustic token grid with bidirectional context. Earlier audio cannot be emitted irreversibly if later text or acoustic tokens can revise it. Merely streaming an already generated WAV does not solve this.
 
 ## Decision
+Follow [ADR 008](008-training-free-streaming-experiments.md): this is experiment E1 with original weights, not a prerequisite to fine-tuning. Audit codec and online alignment feasibility early. If strict block masking fails, compare the bounded rolling-window alternative E2; keep the failure visible.
+
 Preserve the upstream text embeddings, acoustic codebooks, reference conditioning and weights initially. Prototype a block-causal inference mode: committed past acoustic blocks and available text/prompt are visible; future acoustic blocks and not-yet-received text are unavailable; within each active block use bounded iterative refinement with parallel token predictions. Commit finalized frames once, carry position/speaker state, and progress block-by-block. Explicitly verify whether the codec and existing text/audio layout allow safe caching; do not reuse stale KV state from bidirectional attention. First expose complete text, then enforce incremental text visibility with ADR 004. Sweep modest block sizes/diffusion steps on development data; preserve original mask/full-utterance path for comparisons.
 
 ## Alternatives
