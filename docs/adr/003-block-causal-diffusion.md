@@ -1,6 +1,8 @@
 # ADR 003 — Block-causal masked diffusion
 
 Status: Pending
+
+Evidence: [E1 full-text diagnostic](../experiments/e1.md) measured two frozen-weight block schedules. The diagnostic verifies ordered and immutable acoustic commits. Incremental text, intelligibility and continuous PCM gates remain open.
 Milestone: [1](../milestones/MILESTONE-01.md)
 Dependencies: [001](001-isolated-research-baseline.md), [002](002-streaming-contract-and-benchmarks.md)
 

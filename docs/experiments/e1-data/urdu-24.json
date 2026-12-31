@@ -1,0 +1,26 @@
+{
+  "case": "urdu",
+  "block_frames": 24,
+  "steps": 12,
+  "target_frames": 89,
+  "commits": [
+    {
+      "frames": 24,
+      "seconds": 1.2128484580025543
+    },
+    {
+      "frames": 48,
+      "seconds": 2.6092736660211813
+    },
+    {
+      "frames": 72,
+      "seconds": 4.237093666015426
+    },
+    {
+      "frames": 89,
+      "seconds": 5.979644333012402
+    }
+  ],
+  "audio_s": 3.24,
+  "total_s": 6.185923749988433
+}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Measure two frozen OmniVoice acoustic block schedules against the original full-grid control on Urdu and Urdu-English development prompts.
+
 - Complete the E0 development smoke comparison and verify local Urdu and English phonemization with VoXtream3's existing eSpeak NG library.
 
 - Start E0 with pinned model revisions, Urdu and Urdu-English replay, and a raw codec prefix probe.

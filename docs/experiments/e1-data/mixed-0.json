@@ -1,0 +1,14 @@
+{
+  "case": "mixed",
+  "block_frames": 0,
+  "steps": 12,
+  "target_frames": 135,
+  "commits": [
+    {
+      "frames": 135,
+      "seconds": 2.038151040993398
+    }
+  ],
+  "audio_s": 5.6,
+  "total_s": 2.367909666005289
+}
