@@ -1,0 +1,41 @@
+{
+  "case": "mixed",
+  "mode": "offline",
+  "completed": true,
+  "sample_rate": 24000,
+  "first_pcm_s": 13.083184332994279,
+  "before_final_fragment": false,
+  "before_scheduled_end": false,
+  "audio_s": 5.6,
+  "wall_s": 13.083327290980378,
+  "events": [
+    {
+      "kind": "read",
+      "arrival_s": 0.0,
+      "s": 3.875000402331352e-05,
+      "lang": "ur"
+    },
+    {
+      "kind": "read",
+      "arrival_s": 3.0,
+      "s": 3.0033986659836955,
+      "lang": "en"
+    },
+    {
+      "kind": "read",
+      "arrival_s": 4.0,
+      "s": 4.004291499993997,
+      "lang": "ur"
+    },
+    {
+      "kind": "end_input",
+      "s": 5.005338082992239
+    },
+    {
+      "kind": "pcm",
+      "s": 13.083184332994279,
+      "offset": 0,
+      "samples": 134400
+    }
+  ]
+}

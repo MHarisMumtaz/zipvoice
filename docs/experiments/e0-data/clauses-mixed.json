@@ -1,0 +1,53 @@
+{
+  "case": "mixed",
+  "mode": "clauses",
+  "completed": true,
+  "sample_rate": 24000,
+  "first_pcm_s": 3.910417042003246,
+  "before_final_fragment": true,
+  "before_scheduled_end": true,
+  "audio_s": 6.32,
+  "wall_s": 11.292212999978801,
+  "events": [
+    {
+      "kind": "read",
+      "arrival_s": 0.0,
+      "s": 1.4166987966746092e-05,
+      "lang": "ur"
+    },
+    {
+      "kind": "pcm",
+      "s": 3.910417042003246,
+      "offset": 0,
+      "samples": 49920
+    },
+    {
+      "kind": "read",
+      "arrival_s": 3.0,
+      "s": 3.9104400420037564,
+      "lang": "en"
+    },
+    {
+      "kind": "pcm",
+      "s": 7.3633292079903185,
+      "offset": 49920,
+      "samples": 49920
+    },
+    {
+      "kind": "read",
+      "arrival_s": 4.0,
+      "s": 7.363343749981141,
+      "lang": "ur"
+    },
+    {
+      "kind": "pcm",
+      "s": 11.292059542000061,
+      "offset": 99840,
+      "samples": 51840
+    },
+    {
+      "kind": "end_input",
+      "s": 11.2921518329822
+    }
+  ]
+}

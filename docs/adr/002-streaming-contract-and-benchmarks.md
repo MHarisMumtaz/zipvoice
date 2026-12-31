@@ -1,6 +1,8 @@
 # ADR 002 — Benchmark and full-stream contract
 
 Status: Pending
+
+Evidence: [E0 smoke run](../experiments/e0.md) verifies scripted input and PCM tracing on two development prompts. The locked corpus, playback verification and qualification measurements are still pending.
 Milestone: [1](../milestones/MILESTONE-01.md)
 Dependencies: [001](001-isolated-research-baseline.md)
 

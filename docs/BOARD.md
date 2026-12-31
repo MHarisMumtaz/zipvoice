@@ -2,7 +2,7 @@
 
 | ADR | Title | Reference | Dependency | Status |
 |---|---|---|---|---|
-| 001 | Isolated and pinned research environment | [ADR 001](adr/001-isolated-research-baseline.md) · [M1](milestones/MILESTONE-01.md) | — | Pending |
+| 001 | Isolated and pinned research environment | [ADR 001](adr/001-isolated-research-baseline.md) · [E0 evidence](experiments/e0.md) · [M1](milestones/MILESTONE-01.md) | — | Completed |
 | 002 | Benchmark and full-stream contract | [ADR 002](adr/002-streaming-contract-and-benchmarks.md) · [M1](milestones/MILESTONE-01.md) | 001 | Pending |
 | 003 | Block-causal masked diffusion | [ADR 003](adr/003-block-causal-diffusion.md) · [M1](milestones/MILESTONE-01.md) | 001, 002 | Pending |
 | 004 | Stateful incremental text and codec output | [ADR 004](adr/004-stateful-text-and-codec-stream.md) · [M1](milestones/MILESTONE-01.md) | 002, 003 | Pending |

@@ -1,0 +1,6 @@
+735f1b2c350a79b52e5c5a489c49ea2fd9365a9129bb903a053bc2db3b47239d  .data/models/voxtream3/dep_former-q8_0.gguf
+06ba761dd3fae19c3e5e0c294348bc42dc5d17f140bcdd9940584c28352b5875  .data/models/voxtream3/mimi_decoder_transformer-q8_0.gguf
+45703d6b0a57e36d201ff645acca59730b37f51caa2f54147218d7817f9d7b7c  .data/models/voxtream3/mog_head-q8_0.gguf
+e6c513502a32be1fddf4b7b969131c4539fbaa0b0dfdece32dcda51e30dca70c  .data/models/voxtream3/temp_former-q8_0.gguf
+0d2aafec578022c351af8d2fa8ab9f11fa5046ee1b9639de3f77d99f0be1d3d7  .data/models/voxtream3/model_cpu.safetensors
+871656da9d97a2f51bb90cded49fa35374f5258def2f254b683b9820307848f1  .data/reference-smoke.wav

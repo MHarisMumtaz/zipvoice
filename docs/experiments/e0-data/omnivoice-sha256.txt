@@ -1,0 +1,3 @@
+730839316de585f4c8298ec0e1712efc10fb19c6fa4e36eb741cb8d51ebcf6aa  .data/models/omnivoice/model.safetensors
+fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d  .data/models/omnivoice/audio_tokenizer/model.safetensors
+871656da9d97a2f51bb90cded49fa35374f5258def2f254b683b9820307848f1  .data/reference-smoke.wav

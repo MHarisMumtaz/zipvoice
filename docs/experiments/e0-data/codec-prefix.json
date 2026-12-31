@@ -1,0 +1,27 @@
+{
+  "sample_rate": 24000,
+  "codec_hop": 960,
+  "comparisons": [
+    {
+      "frames": 21,
+      "samples": 20160,
+      "first_difference_sample_at_1e-5": 11220,
+      "unstable_tail_ms": 372.5,
+      "peak_difference": 0.37132763862609863
+    },
+    {
+      "frames": 43,
+      "samples": 41280,
+      "first_difference_sample_at_1e-5": 32272,
+      "unstable_tail_ms": 375.3333333333333,
+      "peak_difference": 0.5255431532859802
+    },
+    {
+      "frames": 65,
+      "samples": 62400,
+      "first_difference_sample_at_1e-5": 53397,
+      "unstable_tail_ms": 375.125,
+      "peak_difference": 0.37801218032836914
+    }
+  ]
+}

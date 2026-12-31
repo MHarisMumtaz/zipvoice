@@ -1,6 +1,8 @@
 # ADR 008 — Training-free streaming experiments with a VoXtream3 reference
 
 Status: Pending
+
+Evidence: [E0 smoke run](../experiments/e0.md) compares the unchanged baselines and VoXtream3's incremental path on two development prompts. E1 and subsequent training-free OmniVoice experiments are pending.
 Milestones: [1](../milestones/MILESTONE-01.md), [2](../milestones/MILESTONE-02.md)
 Dependencies: [001](001-isolated-research-baseline.md), [002](002-streaming-contract-and-benchmarks.md)
 Supersedes: [006](006-adaptation-and-distillation.md)

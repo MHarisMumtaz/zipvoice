@@ -1,6 +1,6 @@
 # ADR 001 — Isolated and pinned research environment
 
-Status: Pending
+Status: Completed
 Milestone: [1](../milestones/MILESTONE-01.md)
 Dependencies: None
 
@@ -17,3 +17,5 @@ Modify Guftara in place (rejected: unstable demo path); start from another model
 Keep public/private artifacts separate. The official public OmniVoice checkpoint has non-commercial terms; any separate authorization and redistribution scope must be recorded privately when applicable. Do not publish private reference audio, raw weights or a third party's licensed artifacts. Baseline fixture replay must pass without changing checkpoint bytes. Record exact versions, hashes, license metadata, hardware, precision and seed.
 
 References: [OmniVoice source](https://github.com/k2-fsa/OmniVoice), [paper](https://arxiv.org/abs/2604.00688), [model card](https://huggingface.co/k2-fsa/OmniVoice).
+
+Evidence: [E0 smoke run](../experiments/e0.md) records the isolated environment, pinned source and checkpoint checksums, source inspection, successful offline fixture generation and the raw codec probe.

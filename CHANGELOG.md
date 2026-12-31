@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Complete the E0 development smoke comparison and verify local Urdu and English phonemization with VoXtream3's existing eSpeak NG library.
+
 - Start E0 with pinned model revisions, Urdu and Urdu-English replay, and a raw codec prefix probe.
 
 - Revise the research roadmap to exclude training and fine-tuning, using VoXtream3 as the primary full-stream reference.

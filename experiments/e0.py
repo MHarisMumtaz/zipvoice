@@ -115,6 +115,10 @@ def voxtream(args):
     from voxtream.generator import SpeechGenerator, SpeechGeneratorConfig
     from voxtream.resources import find_file
 
+    from voxtream_espeak import configure_espeak
+
+    phonemizer = configure_espeak()
+    print(f"VoXtream eSpeak backend: {phonemizer.backend_version}", flush=True)
     config = json.loads(Path(find_file("configs/generator.json")).read_text())
     rate = json.loads(Path(find_file("configs/speaking_rate.json")).read_text())
     config.update(model_repo=str(args.model), gguf=True, gguf_dir=str(args.model))
