@@ -2,6 +2,8 @@
 
 Status: Pending | First candidate family: v0.1.0-exp.N
 
+[E0 baseline smoke experiment](../experiments/e0.md)
+
 ## Objective
 Prove the baseline, build a standalone streaming path, and measure how far an architecture-only adaptation of frozen OmniVoice weights can go. Do not train or silently change checkpoint weights.
 

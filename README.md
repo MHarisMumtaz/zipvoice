@@ -11,4 +11,4 @@ Research uses inference-only algorithms and optional deterministic analytical we
 
 [ADR board](docs/BOARD.md) · [Research terminology](CONTEXT.md) · [Agent instructions](AGENTS.md)
 
-The roadmap is planned, not implemented. No model has been benchmarked or released yet.
+[E0 baseline smoke experiment](docs/experiments/e0.md) tracks setup, source findings and the first replay. No model has been qualified or released yet.
