@@ -18,7 +18,9 @@ from omnivoice.models.omnivoice import (
 from e0 import CASES, REFERENCE_TEXT
 
 
-def generate_blocks(model, task, config, block_frames, *, lookahead=0, history=None):
+def generate_blocks(
+    model, task, config, block_frames, *, lookahead=0, history=None, text_attention=None
+):
     target = task.target_lens[0]
     prepared = model._prepare_inference_inputs(
         task.texts[0], target, task.ref_texts[0], task.ref_audio_tokens[0],
@@ -27,6 +29,8 @@ def generate_blocks(model, task, config, block_frames, *, lookahead=0, history=N
     ids = prepared["input_ids"]
     audio = prepared["audio_mask"]
     offset = ids.shape[-1] - target
+    if text_attention is not None and text_attention.shape != (target, offset):
+        raise ValueError("Text attention schedule does not match the inference layout")
     mask_id = model.config.audio_mask_id
     codes = model.config.num_audio_codebook
     penalty = torch.arange(codes, device=model.device).view(1, -1, 1) * config.layer_penalty_factor
@@ -59,6 +63,8 @@ def generate_blocks(model, task, config, block_frames, *, lookahead=0, history=N
         acoustic[1, :acoustic_length] = True
         attention = torch.zeros((2, 1, visible, visible), dtype=torch.bool, device=model.device)
         attention[0] = True
+        if text_attention is not None:
+            attention[0, 0, offset:, :offset] = text_attention[context_start:end]
         attention[1, :, :acoustic_length, :acoustic_length] = True
         diagonal = torch.arange(acoustic_length, visible, device=model.device)
         attention[1, :, diagonal, diagonal] = True

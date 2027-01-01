@@ -1,0 +1,55 @@
+{
+  "case": "mixed",
+  "variant": "scheduled",
+  "target_frames": 135,
+  "window_frames": 72,
+  "hop_frames": 36,
+  "max_history_frames": 48,
+  "steps": 12,
+  "schedule": [
+    {
+      "start_frame": 0,
+      "end_frame": 44,
+      "text_tokens": 19
+    },
+    {
+      "start_frame": 44,
+      "end_frame": 88,
+      "text_tokens": 5
+    },
+    {
+      "start_frame": 88,
+      "end_frame": 135,
+      "text_tokens": 19
+    }
+  ],
+  "schedule_setup_s": 0.02586537497700192,
+  "commits": [
+    {
+      "frames": 36,
+      "seconds": 1.6516954159887973,
+      "active_frames": 72,
+      "history_frames": 0,
+      "overlap_codes": 0,
+      "revised_codes": 0
+    },
+    {
+      "frames": 72,
+      "seconds": 3.557044124987442,
+      "active_frames": 72,
+      "history_frames": 36,
+      "overlap_codes": 288,
+      "revised_codes": 282
+    },
+    {
+      "frames": 135,
+      "seconds": 5.536790790996747,
+      "active_frames": 63,
+      "history_frames": 48,
+      "overlap_codes": 288,
+      "revised_codes": 285
+    }
+  ],
+  "audio_s": 5.6,
+  "generation_decode_s": 5.822552541998448
+}

@@ -1,0 +1,129 @@
+"""Compare unrestricted and clause-scheduled frozen OmniVoice generation."""
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+import torch
+from omnivoice import OmniVoice
+from omnivoice.models.omnivoice import OmniVoiceGenerationConfig, _combine_text
+
+from e0 import CASES, REFERENCE_TEXT
+from e1 import generate_blocks
+
+
+def frame_boundaries(weights, total):
+    if not weights or min(weights) <= 0 or total < len(weights):
+        raise ValueError("Each clause must have a positive duration and at least one frame")
+    remaining = total - len(weights)
+    cumulative = 0
+    boundaries = [0]
+    for index, weight in enumerate(weights, start=1):
+        cumulative += weight
+        boundaries.append(index + remaining * cumulative // sum(weights))
+    return boundaries
+
+
+def text_schedule(model, task, config, clauses):
+    text = " ".join(clauses)
+    if task.texts[0] != text:
+        raise ValueError("Clause schedule requires matching preprocessed text")
+    target = task.target_lens[0]
+    reference = task.ref_audio_tokens[0]
+    reference_text = task.ref_texts[0]
+    reference_frames = reference.shape[-1] if reference is not None else 0
+    weights = [model._estimate_target_tokens(clause, reference_text, reference_frames)
+               for clause in clauses]
+    boundaries = frame_boundaries(weights, target)
+
+    combined = _combine_text(text, reference_text)
+    if not combined.endswith(text):
+        raise ValueError("Cannot locate target clauses in the prepared transcript")
+    wrapped = f"<|text_start|>{combined}<|text_end|>"
+    encoded = model.text_tokenizer(wrapped, return_offsets_mapping=True)
+    prepared = model._prepare_inference_inputs(
+        text, target, reference_text, reference, task.langs[0], task.instructs[0], config.denoise
+    )["input_ids"]
+    conditioning = prepared.shape[-1] - target
+    token_end = conditioning - reference_frames
+    token_start = token_end - len(encoded.input_ids)
+    if token_start < 0 or prepared[0, 0, token_start:token_end].tolist() != encoded.input_ids:
+        raise ValueError("Clause offsets do not match OmniVoice's actual inference IDs")
+
+    clause_start = len("<|text_start|>") + len(combined) - len(text)
+    columns = []
+    for clause in clauses:
+        clause_end = clause_start + len(clause)
+        indices = [token_start + index for index, (left, right) in enumerate(encoded.offset_mapping)
+                   if right > left and left < clause_end and right > clause_start]
+        if not indices:
+            raise ValueError("A clause has no aligned text tokens")
+        columns.append(indices)
+        clause_start = clause_end + 1
+
+    schedule = torch.ones((target, conditioning), device=model.device, dtype=torch.bool)
+    text_columns = sorted(set().union(*columns))
+    plan = []
+    for index, own_columns in enumerate(columns):
+        start, end = boundaries[index:index + 2]
+        schedule[start:end, text_columns] = False
+        schedule[start:end, own_columns] = True
+        plan.append({"start_frame": start, "end_frame": end, "text_tokens": len(own_columns)})
+    return schedule, plan
+
+
+@torch.inference_mode()
+def run(args):
+    model = OmniVoice.from_pretrained(
+        str(args.model.resolve()), device_map="mps", dtype=torch.float16
+    ).eval()
+    prompt = model.create_voice_clone_prompt(ref_audio=str(args.reference), ref_text=REFERENCE_TEXT)
+    config = OmniVoiceGenerationConfig(num_step=12)
+    args.output.mkdir(parents=True, exist_ok=True)
+    for case, fragments in CASES.items():
+        clauses = [text for _, _, text in fragments]
+        task = model._preprocess_all(text=" ".join(clauses), voice_clone_prompt=prompt)
+        if not 0 < task.target_lens[0] <= 200:
+            raise ValueError("Prompt is outside the declared frame budget")
+        started = time.perf_counter()
+        schedule, plan = text_schedule(model, task, config, clauses)
+        torch.mps.synchronize()
+        schedule_setup_s = time.perf_counter() - started
+        for variant, attention in (("control", None), ("scheduled", schedule)):
+            torch.manual_seed(42)
+            started = time.perf_counter()
+            tokens, commits = generate_blocks(
+                model, task, config, 36, lookahead=36, history=48, text_attention=attention
+            )
+            pcm = model._decode_and_post_process(tokens, task.ref_rms[0], config)
+            if not np.isfinite(pcm).all() or not np.any(pcm):
+                raise RuntimeError("Invalid or silent waveform")
+            report = {
+                "case": case,
+                "variant": variant,
+                "target_frames": task.target_lens[0],
+                "window_frames": 72,
+                "hop_frames": 36,
+                "max_history_frames": 48,
+                "steps": config.num_step,
+                "schedule": plan if attention is not None else None,
+                "schedule_setup_s": schedule_setup_s if attention is not None else None,
+                "commits": commits,
+                "audio_s": pcm.size / model.sampling_rate,
+                "generation_decode_s": time.perf_counter() - started,
+            }
+            path = args.output / f"{case}-{variant}"
+            path.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n")
+            sf.write(path.with_suffix(".wav"), pcm, model.sampling_rate)
+            print(json.dumps(report), flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", type=Path)
+    parser.add_argument("reference", type=Path)
+    parser.add_argument("output", type=Path)
+    run(parser.parse_args())

@@ -1,0 +1,13 @@
+{
+  "faster_whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "language": "ur",
+  "device": "cpu",
+  "compute_type": "int8",
+  "transcripts": {
+    "urdu-control": "آپ کی صبت دس بج کر تیس منٹ ہے",
+    "urdu-scheduled": "آپ کی ملکوت ہیزارت صبح دس بج کر تیس منٹ ہے",
+    "mixed-control": "آپ کی ملاقات تے ہو گئی ہے ملاقات دس بج کر تیس منٹ پارس تھی",
+    "mixed-scheduled": "آپ کی ملاقات تہ ہو گری please confirm you're available کتیس منٹ بار"
+  }
+}

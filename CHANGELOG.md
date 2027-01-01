@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Measure clause-to-frame attention scheduling against a matched rolling-window control on Urdu and mixed Urdu-English.
+
 - Implement and measure two frozen rolling acoustic windows with bounded committed context and preserved position indices.
 
 - Measure two frozen OmniVoice acoustic block schedules against the original full-grid control on Urdu and Urdu-English development prompts.
