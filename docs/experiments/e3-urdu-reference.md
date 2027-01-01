@@ -28,6 +28,8 @@ Listening files are local WAVs. The saved English-reference full-grid and penalt
 
 The Urdu-reference pair reached the full 100 target frames. The English clause occupied [32, 65) in the Urdu-reference schedule and [44, 88) in the English-reference schedule. This is a reference comparison with each reference's natural model-estimated duration, so cross-reference differences include the duration change. Timing uses one run per case, excludes setup and is not first playable PCM latency.
 
-The local recognizer recovered 10:30 from the Urdu-reference full-grid control and rendered the English phrase approximately in Urdu script. For the Urdu-reference rolling run it recognized parts of the English clause and “30 minutes,” but did not recover the hour. The rolling variant still falls short in this screen. The accent comparison remains open until listening to the two matched pairs.
+The local recognizer recovered 10:30 from the Urdu-reference full-grid control and rendered the English phrase approximately in Urdu script. For the Urdu-reference rolling run it recognized parts of the English clause and “30 minutes,” but did not recover the hour. The rolling variant still falls short in this screen.
+
+The listener reported that Urdu sounded natural in both Urdu-reference clips. This follows the earlier report that the English-reference rolling clip sounded English-accented. The result supports using the Pakistani Urdu reference for the next comparison. It covers one mixed prompt and does not verify the exact spoken time or broader accent quality.
 
 [Timing traces](e3-urdu-reference-data/) are tracked. The private recording, transcript, full recognition output and generated WAVs remain local.
