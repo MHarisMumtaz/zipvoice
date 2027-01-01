@@ -1,0 +1,30 @@
+{
+  "case": "urdu",
+  "completed": true,
+  "sample_rate": 24000,
+  "holdback_frames": 16,
+  "max_pcm_drift_lsb": 0,
+  "pcm_before_final_acoustic_commit": true,
+  "events": [
+    {
+      "acoustic_frames": 36,
+      "acoustic_commit_s": 1.7657506249961443,
+      "decode_and_check_s": 0.16449354198994115,
+      "final": false,
+      "pcm_offset": 0,
+      "pcm_samples": 19200,
+      "pcm_ready_s": 1.9302441669860855,
+      "simulated_gap_s": 0.0
+    },
+    {
+      "acoustic_frames": 89,
+      "acoustic_commit_s": 3.5612956669938285,
+      "decode_and_check_s": 0.1417917920043692,
+      "final": true,
+      "pcm_offset": 19200,
+      "pcm_samples": 66240,
+      "pcm_ready_s": 3.7030874589981977,
+      "simulated_gap_s": 0.9728432920121124
+    }
+  ]
+}

@@ -12,3 +12,5 @@ Research uses inference-only algorithms and optional deterministic analytical we
 [ADR board](docs/BOARD.md) · [Research terminology](CONTEXT.md) · [Agent instructions](AGENTS.md)
 
 [E0 baseline smoke experiment](docs/experiments/e0.md) tracks setup, source findings and the first replay. No model has been qualified or released yet.
+
+[Committed-frame PCM diagnostic](docs/experiments/pcm-commit.md) includes a terminal playback command for the full-text rolling experiment.

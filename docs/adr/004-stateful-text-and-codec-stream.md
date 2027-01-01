@@ -1,6 +1,8 @@
 # ADR 004 — Stateful incremental text and codec output
 
 Status: Pending
+
+Evidence: [Committed-frame PCM diagnostic](../experiments/pcm-commit.md) verifies full-text acoustic commits, guarded PCM prefix emission and final flush on two short prompts. Continuous playback and incremental text remain pending.
 Milestone: [1](../milestones/MILESTONE-01.md)
 Dependencies: [002](002-streaming-contract-and-benchmarks.md), [003](003-block-causal-diffusion.md)
 

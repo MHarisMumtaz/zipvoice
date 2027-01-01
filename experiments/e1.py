@@ -19,7 +19,8 @@ from e0 import CASES, REFERENCE_TEXT
 
 
 def generate_blocks(
-    model, task, config, block_frames, *, lookahead=0, history=None, text_attention=None
+    model, task, config, block_frames, *, lookahead=0, history=None, text_attention=None,
+    on_commit=None,
 ):
     target = task.target_lens[0]
     prepared = model._prepare_inference_inputs(
@@ -118,6 +119,8 @@ def generate_blocks(
                 revised_codes=int((active[..., :overlap] != previous_draft).sum().item()),
             )
         commits.append(commit)
+        if on_commit is not None:
+            on_commit(ids[0, :, offset + start : offset + commit_end].clone(), commit_end == target)
         previous_end = end
         start = commit_end
     return ids[0, :, offset:], commits
