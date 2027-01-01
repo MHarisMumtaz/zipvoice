@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import time
 from pathlib import Path
 
@@ -92,7 +93,17 @@ def run(args):
         schedule, plan = text_schedule(model, task, config, clauses)
         torch.mps.synchronize()
         schedule_setup_s = time.perf_counter() - started
-        for variant, attention in (("control", None), ("scheduled", schedule)):
+        variants = (("control", None, None), ("scheduled", schedule, None))
+        if args.penalties is not None:
+            variants = tuple(
+                (
+                    f"bias-{penalty:g}",
+                    torch.zeros_like(schedule, dtype=model.dtype).masked_fill_(~schedule, -penalty),
+                    penalty,
+                )
+                for penalty in args.penalties
+            )
+        for variant, attention, penalty in variants:
             torch.manual_seed(42)
             started = time.perf_counter()
             tokens, commits = generate_blocks(
@@ -115,6 +126,8 @@ def run(args):
                 "audio_s": pcm.size / model.sampling_rate,
                 "generation_decode_s": time.perf_counter() - started,
             }
+            if penalty is not None:
+                report["other_clause_attention_penalty"] = penalty
             path = args.output / f"{case}-{variant}"
             path.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n")
             sf.write(path.with_suffix(".wav"), pcm, model.sampling_rate)
@@ -126,4 +139,11 @@ if __name__ == "__main__":
     parser.add_argument("model", type=Path)
     parser.add_argument("reference", type=Path)
     parser.add_argument("output", type=Path)
-    run(parser.parse_args())
+    parser.add_argument("--penalties", type=float, nargs="+", help="Run finite additive schedules")
+    arguments = parser.parse_args()
+    if arguments.penalties is not None and (
+        len(set(arguments.penalties)) != len(arguments.penalties)
+        or any(not math.isfinite(p) or not 0 <= p <= 65504 for p in arguments.penalties)
+    ):
+        parser.error("penalties must be distinct, finite, nonnegative float16 values")
+    run(arguments)

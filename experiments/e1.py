@@ -63,11 +63,16 @@ def generate_blocks(
         acoustic[1, :acoustic_length] = True
         attention = torch.zeros((2, 1, visible, visible), dtype=torch.bool, device=model.device)
         attention[0] = True
-        if text_attention is not None:
-            attention[0, 0, offset:, :offset] = text_attention[context_start:end]
         attention[1, :, :acoustic_length, :acoustic_length] = True
         diagonal = torch.arange(acoustic_length, visible, device=model.device)
         attention[1, :, diagonal, diagonal] = True
+        if text_attention is not None:
+            if text_attention.is_floating_point():
+                # Keep hard visibility constraints while adding finite text penalties.
+                attention = torch.zeros_like(attention, dtype=text_attention.dtype).masked_fill_(
+                    ~attention, -torch.inf
+                )
+            attention[0, 0, offset:, :offset] = text_attention[context_start:end]
         if context_start:
             positions = torch.arange(visible, device=model.device).repeat(2, 1)
             positions[0, offset:] += context_start

@@ -1,0 +1,43 @@
+{
+  "case": "urdu",
+  "variant": "bias-0",
+  "target_frames": 89,
+  "window_frames": 72,
+  "hop_frames": 36,
+  "max_history_frames": 48,
+  "steps": 12,
+  "schedule": [
+    {
+      "start_frame": 0,
+      "end_frame": 44,
+      "text_tokens": 16
+    },
+    {
+      "start_frame": 44,
+      "end_frame": 89,
+      "text_tokens": 18
+    }
+  ],
+  "schedule_setup_s": 0.016967208997812122,
+  "commits": [
+    {
+      "frames": 36,
+      "seconds": 1.6713365000032354,
+      "active_frames": 72,
+      "history_frames": 0,
+      "overlap_codes": 0,
+      "revised_codes": 0
+    },
+    {
+      "frames": 89,
+      "seconds": 3.347014583996497,
+      "active_frames": 53,
+      "history_frames": 36,
+      "overlap_codes": 288,
+      "revised_codes": 283
+    }
+  ],
+  "audio_s": 3.76,
+  "generation_decode_s": 3.603917874977924,
+  "other_clause_attention_penalty": 0.0
+}
