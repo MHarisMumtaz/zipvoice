@@ -76,6 +76,18 @@ def text_schedule(model, task, config, clauses):
     return schedule, plan
 
 
+def restrict_schedule_rows(schedule, plan, languages, bias_language):
+    """Leave rows of other languages unrestricted."""
+    if len(plan) != len(languages):
+        raise ValueError("Clause languages do not match the frame schedule")
+    result = schedule.clone()
+    for clause, language in zip(plan, languages, strict=True):
+        if language != bias_language:
+            start, end = clause["start_frame"], clause["end_frame"]
+            result[start:end] = True
+    return result
+
+
 @torch.inference_mode()
 def run(args):
     model = OmniVoice.from_pretrained(
@@ -91,6 +103,11 @@ def run(args):
             raise ValueError("Prompt is outside the declared frame budget")
         started = time.perf_counter()
         schedule, plan = text_schedule(model, task, config, clauses)
+        if args.bias_language is not None:
+            languages = [language for _, language, _ in fragments]
+            schedule = restrict_schedule_rows(schedule, plan, languages, args.bias_language)
+            for clause, language in zip(plan, languages, strict=True):
+                clause.update(language=language, bias_enabled=(language == args.bias_language))
         torch.mps.synchronize()
         schedule_setup_s = time.perf_counter() - started
         variants = (("control", None, None), ("scheduled", schedule, None))
@@ -128,6 +145,8 @@ def run(args):
             }
             if penalty is not None:
                 report["other_clause_attention_penalty"] = penalty
+            if args.bias_language is not None:
+                report["bias_language"] = args.bias_language
             path = args.output / f"{case}-{variant}"
             path.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n")
             sf.write(path.with_suffix(".wav"), pcm, model.sampling_rate)
@@ -140,7 +159,12 @@ if __name__ == "__main__":
     parser.add_argument("reference", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--penalties", type=float, nargs="+", help="Run finite additive schedules")
+    parser.add_argument(
+        "--bias-language", choices=("en", "ur"), help="Apply bias only to frames of this language"
+    )
     arguments = parser.parse_args()
+    if arguments.bias_language is not None and arguments.penalties is None:
+        parser.error("--bias-language requires --penalties")
     if arguments.penalties is not None and (
         len(set(arguments.penalties)) != len(arguments.penalties)
         or any(not math.isfinite(p) or not 0 <= p <= 65504 for p in arguments.penalties)

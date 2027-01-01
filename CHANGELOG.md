@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Measure attention penalties that apply only to English-assigned frames, with Urdu-only and zero-penalty controls.
+
 - Measure finite clause attention penalties against a byte-identical unrestricted control.
 
 - Measure clause-to-frame attention scheduling against a matched rolling-window control on Urdu and mixed Urdu-English.
