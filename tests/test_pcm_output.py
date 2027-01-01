@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from experiments.pcm_output import PCMOutput, pcm16
+from experiments.pcm_output import PCMOutput, minimum_start_delay, pcm16
 
 
 class PCMOutputTests(unittest.TestCase):
@@ -43,6 +43,13 @@ class PCMOutputTests(unittest.TestCase):
         self.assertEqual(pcm16(np.array([-2.0, 0.0, 2.0])).tolist(), [-32768, 0, 32767])
         with self.assertRaises(ValueError):
             pcm16(np.array([np.nan]))
+
+    def test_minimum_start_delay_accounts_for_late_packets_and_available_audio(self):
+        self.assertIsNone(minimum_start_delay([], 24000))
+        self.assertEqual(minimum_start_delay([(1.0, 24000), (1.5, 24000)], 24000), 0.0)
+        self.assertEqual(
+            minimum_start_delay([(1.0, 24000), (2.5, 12000), (4.0, 24000)], 24000), 1.5
+        )
 
 
 if __name__ == "__main__":

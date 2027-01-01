@@ -1,0 +1,42 @@
+{
+  "case": "mixed",
+  "completed": true,
+  "sample_rate": 24000,
+  "refinement_steps": 8,
+  "holdback_frames": 16,
+  "max_pcm_drift_lsb": 0,
+  "minimum_observed_start_delay_s": 0.5367110419808885,
+  "pcm_before_final_acoustic_commit": true,
+  "events": [
+    {
+      "acoustic_frames": 36,
+      "acoustic_commit_s": 1.2108930420072284,
+      "decode_and_check_s": 0.2280777909909375,
+      "final": false,
+      "pcm_offset": 0,
+      "pcm_samples": 19200,
+      "pcm_ready_s": 1.4389708329981659,
+      "simulated_gap_s": 0.0
+    },
+    {
+      "acoustic_frames": 72,
+      "acoustic_commit_s": 2.630959832982626,
+      "decode_and_check_s": 0.12894570900243707,
+      "final": false,
+      "pcm_offset": 19200,
+      "pcm_samples": 34560,
+      "pcm_ready_s": 2.759905541985063,
+      "simulated_gap_s": 0.5209347089868972
+    },
+    {
+      "acoustic_frames": 135,
+      "acoustic_commit_s": 4.011230167001486,
+      "decode_and_check_s": 0.20445170797756873,
+      "final": true,
+      "pcm_offset": 53760,
+      "pcm_samples": 75840,
+      "pcm_ready_s": 4.2156818749790546,
+      "simulated_gap_s": 0.01577633299399217
+    }
+  ]
+}

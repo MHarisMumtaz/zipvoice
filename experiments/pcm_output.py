@@ -21,6 +21,19 @@ def pcm16(samples: np.ndarray) -> np.ndarray:
     return np.clip(np.rint(samples * 32768), -32768, 32767).astype("<i2")
 
 
+def minimum_start_delay(packet_times: list[tuple[float, int]], sample_rate: int) -> float | None:
+    """Extra startup buffering that would avoid every gap in an observed trace."""
+    if not packet_times:
+        return None
+    first_ready = packet_times[0][0]
+    delivered_samples = 0
+    delay = 0.0
+    for ready, length in packet_times:
+        delay = max(delay, ready - first_ready - delivered_samples / sample_rate)
+        delivered_samples += length
+    return delay
+
+
 class PCMOutput:
     """Accept successive raw decoder prefixes and hold back the uncertain tail."""
 

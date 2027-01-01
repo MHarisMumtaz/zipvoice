@@ -36,3 +36,5 @@ export HF_HUB_OFFLINE=1
 ```
 
 The player receives PCM as each committed prefix becomes available. The JSON trace and WAV are written to the output directory. For a local Urdu voice, replace the reference WAV and pass `--reference-transcript` with its matching transcript file. To run only the non-playing validation, omit `--stdout-pcm` and the pipe. The emitter regression tests run with `.data/setup/omnivoice/venv/bin/python -m unittest discover -s tests`.
+
+The [step-budget comparison](pcm-step-budget.md) explains the optional `--steps` argument and the measured gap and prebuffer tradeoffs.

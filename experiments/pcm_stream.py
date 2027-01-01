@@ -14,7 +14,7 @@ from omnivoice.models.omnivoice import OmniVoiceGenerationConfig
 
 from e0 import CASES, REFERENCE_TEXT
 from e1 import generate_blocks
-from pcm_output import PCMOutput
+from pcm_output import PCMOutput, minimum_start_delay
 
 MAX_FRAMES = 200
 
@@ -28,7 +28,7 @@ def run(args, raw_sink):
     if not transcript:
         raise ValueError("Reference transcript is empty")
     reference = model.create_voice_clone_prompt(ref_audio=str(args.reference), ref_text=transcript)
-    config = OmniVoiceGenerationConfig(num_step=12)
+    config = OmniVoiceGenerationConfig(num_step=args.steps)
     codec = model.audio_tokenizer
     rate, hop = model.sampling_rate, codec.config.hop_length
     if rate != 24000 or hop != 960:
@@ -79,9 +79,13 @@ def run(args, raw_sink):
                 if not complete:
                     raise RuntimeError("Final flush did not emit the full raw waveform")
             finally:
+                packets = [(event["pcm_ready_s"], event["pcm_samples"])
+                           for event in events if "pcm_samples" in event]
                 report = {
                     "case": case, "completed": complete, "sample_rate": rate,
+                    "refinement_steps": args.steps,
                     "holdback_frames": args.holdback_frames, "max_pcm_drift_lsb": output.max_drift,
+                    "minimum_observed_start_delay_s": minimum_start_delay(packets, rate),
                     "pcm_before_final_acoustic_commit": any(
                         "pcm_samples" in event and not event["final"] for event in events
                     ),
@@ -98,11 +102,14 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--reference-transcript", type=Path)
     parser.add_argument("--holdback-frames", type=int, default=16)
+    parser.add_argument("--steps", type=int, default=12, help="Refinement steps per acoustic window")
     parser.add_argument("--case", choices=CASES)
     parser.add_argument("--stdout-pcm", action="store_true", help="Send raw PCM to a player")
     args = parser.parse_args()
     if not 0 <= args.holdback_frames < MAX_FRAMES:
         parser.error("holdback must be between 0 and 199 codec frames")
+    if not 1 <= args.steps <= 32:
+        parser.error("steps must be between 1 and 32")
     if args.stdout_pcm and not args.case:
         parser.error("--stdout-pcm requires selecting one --case")
     raw_sink = sys.stdout.buffer if args.stdout_pcm else None
