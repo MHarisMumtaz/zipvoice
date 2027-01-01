@@ -2,7 +2,7 @@
 
 Status: Pending
 
-Evidence: [E0](../experiments/e0.md) compares the unchanged baselines and VoXtream3. [E1](../experiments/e1.md) and [E2](../experiments/e2.md) measured frozen strict blocks and rolling windows on full text. The [hard](../experiments/e3.md) and [soft](../experiments/e3-soft.md) E3 attention schedules failed to preserve the English clause and Urdu time together. [English-only bias](../experiments/e3-asymmetric.md) recovered the English clause, but the exact Urdu minutes remain unverified. Further training-free experiments and continuous PCM verification remain pending.
+Evidence: [E0](../experiments/e0.md) compares the unchanged baselines and VoXtream3. [E1](../experiments/e1.md) and [E2](../experiments/e2.md) measured frozen strict blocks and rolling windows on full text. The [hard](../experiments/e3.md) and [soft](../experiments/e3-soft.md) E3 attention schedules failed to preserve the English clause and Urdu time together. [English-only bias](../experiments/e3-asymmetric.md) recovered the English clause. Increasing the [closing-clause frame allocation](../experiments/e3-duration.md) did not recover an exact Urdu time in the speech screen. Further training-free experiments and continuous PCM verification remain pending.
 Milestones: [1](../milestones/MILESTONE-01.md), [2](../milestones/MILESTONE-02.md)
 Dependencies: [001](001-isolated-research-baseline.md), [002](002-streaming-contract-and-benchmarks.md)
 Supersedes: [006](006-adaptation-and-distillation.md)

@@ -28,7 +28,7 @@ def frame_boundaries(weights, total):
     return boundaries
 
 
-def text_schedule(model, task, config, clauses):
+def text_schedule(model, task, config, clauses, *, final_frames_from_first=0):
     text = " ".join(clauses)
     if task.texts[0] != text:
         raise ValueError("Clause schedule requires matching preprocessed text")
@@ -39,6 +39,10 @@ def text_schedule(model, task, config, clauses):
     weights = [model._estimate_target_tokens(clause, reference_text, reference_frames)
                for clause in clauses]
     boundaries = frame_boundaries(weights, target)
+    if final_frames_from_first:
+        if len(clauses) < 2 or not 0 < final_frames_from_first < boundaries[1]:
+            raise ValueError("Frame transfer must leave a nonempty opening clause")
+        boundaries[1:-1] = [boundary - final_frames_from_first for boundary in boundaries[1:-1]]
 
     combined = _combine_text(text, reference_text)
     if not combined.endswith(text):
@@ -97,12 +101,16 @@ def run(args):
     config = OmniVoiceGenerationConfig(num_step=12)
     args.output.mkdir(parents=True, exist_ok=True)
     for case, fragments in CASES.items():
+        if args.case is not None and case != args.case:
+            continue
         clauses = [text for _, _, text in fragments]
         task = model._preprocess_all(text=" ".join(clauses), voice_clone_prompt=prompt)
         if not 0 < task.target_lens[0] <= 200:
             raise ValueError("Prompt is outside the declared frame budget")
         started = time.perf_counter()
-        schedule, plan = text_schedule(model, task, config, clauses)
+        schedule, plan = text_schedule(
+            model, task, config, clauses, final_frames_from_first=args.final_frames_from_first or 0
+        )
         if args.bias_language is not None:
             languages = [language for _, language, _ in fragments]
             schedule = restrict_schedule_rows(schedule, plan, languages, args.bias_language)
@@ -121,6 +129,8 @@ def run(args):
                 for penalty in args.penalties
             )
         for variant, attention, penalty in variants:
+            if args.final_frames_from_first is not None:
+                variant += f"-shift-{args.final_frames_from_first}"
             torch.manual_seed(42)
             started = time.perf_counter()
             tokens, commits = generate_blocks(
@@ -147,6 +157,8 @@ def run(args):
                 report["other_clause_attention_penalty"] = penalty
             if args.bias_language is not None:
                 report["bias_language"] = args.bias_language
+            if args.final_frames_from_first is not None:
+                report["final_frames_from_first"] = args.final_frames_from_first
             path = args.output / f"{case}-{variant}"
             path.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n")
             sf.write(path.with_suffix(".wav"), pcm, model.sampling_rate)
@@ -158,11 +170,15 @@ if __name__ == "__main__":
     parser.add_argument("model", type=Path)
     parser.add_argument("reference", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--case", choices=CASES)
+    parser.add_argument("--final-frames-from-first", type=int)
     parser.add_argument("--penalties", type=float, nargs="+", help="Run finite additive schedules")
     parser.add_argument(
         "--bias-language", choices=("en", "ur"), help="Apply bias only to frames of this language"
     )
     arguments = parser.parse_args()
+    if arguments.final_frames_from_first is not None and arguments.final_frames_from_first < 0:
+        parser.error("--final-frames-from-first must be nonnegative")
     if arguments.bias_language is not None and arguments.penalties is None:
         parser.error("--bias-language requires --penalties")
     if arguments.penalties is not None and (

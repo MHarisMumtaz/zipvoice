@@ -23,6 +23,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
     parser.add_argument("runs", type=Path)
+    parser.add_argument("--case", choices=("urdu", "mixed"))
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--blocks", nargs="+", type=int)
     selection.add_argument("--variants", nargs="+")
@@ -30,7 +31,7 @@ def main():
     variants = args.variants or [str(block) for block in (args.blocks or [0, 24, 48])]
     recognizer = WhisperModel(str(args.model), device="cpu", compute_type="int8", cpu_threads=4)
     results = {}
-    for case in ("urdu", "mixed"):
+    for case in ((args.case,) if args.case else ("urdu", "mixed")):
         for variant in variants:
             stem = f"{case}-{variant}"
             segments, _ = recognizer.transcribe(

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Measure closing Urdu clause frame transfers at a fixed total duration against a byte-identical English-only control.
+
 - Measure attention penalties that apply only to English-assigned frames, with Urdu-only and zero-penalty controls.
 
 - Measure finite clause attention penalties against a byte-identical unrestricted control.

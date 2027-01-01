@@ -9,6 +9,6 @@
 | 005 | Reproducible weight-space program | [ADR 005](adr/005-weight-space-programming.md) · [M2](milestones/MILESTONE-02.md) | 003, 004 | Pending |
 | 006 | Matched adaptation and distillation comparison (superseded by 008; no training) | [ADR 006](adr/006-adaptation-and-distillation.md) | Historical; superseded by 008 | Deprecated |
 | 007 | Qualification and versioned release | [ADR 007](adr/007-qualification-and-release.md) · [M2](milestones/MILESTONE-02.md) | 002, 004, 008; 005 if weight edits are used | Pending |
-| 008 | Training-free streaming experiments with a VoXtream3 reference | [ADR 008](adr/008-training-free-streaming-experiments.md) · [E3 English-only evidence](experiments/e3-asymmetric.md) · [M1](milestones/MILESTONE-01.md) · [M2](milestones/MILESTONE-02.md) | 001, 002 | Pending |
+| 008 | Training-free streaming experiments with a VoXtream3 reference | [ADR 008](adr/008-training-free-streaming-experiments.md) · [E3 frame allocation evidence](experiments/e3-duration.md) · [M1](milestones/MILESTONE-01.md) · [M2](milestones/MILESTONE-02.md) | 001, 002 | Pending |
 
 **Status definitions:** Pending = proposed or implementation/verification outstanding; Completed = implemented and verified with evidence; Deprecated = superseded, with reason and successor reference. Keep each ADR status and this board synchronized. Dependencies must be satisfied before a dependent decision can be completed. A failed experiment is documented honestly; it is not a qualified model release.

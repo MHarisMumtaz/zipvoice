@@ -1,0 +1,64 @@
+{
+  "case": "mixed",
+  "variant": "bias-3-shift-0",
+  "target_frames": 135,
+  "window_frames": 72,
+  "hop_frames": 36,
+  "max_history_frames": 48,
+  "steps": 12,
+  "schedule": [
+    {
+      "start_frame": 0,
+      "end_frame": 44,
+      "text_tokens": 19,
+      "language": "ur",
+      "bias_enabled": false
+    },
+    {
+      "start_frame": 44,
+      "end_frame": 88,
+      "text_tokens": 5,
+      "language": "en",
+      "bias_enabled": true
+    },
+    {
+      "start_frame": 88,
+      "end_frame": 135,
+      "text_tokens": 19,
+      "language": "ur",
+      "bias_enabled": false
+    }
+  ],
+  "schedule_setup_s": 0.04865474998950958,
+  "commits": [
+    {
+      "frames": 36,
+      "seconds": 3.5913097910233773,
+      "active_frames": 72,
+      "history_frames": 0,
+      "overlap_codes": 0,
+      "revised_codes": 0
+    },
+    {
+      "frames": 72,
+      "seconds": 6.616893083002651,
+      "active_frames": 72,
+      "history_frames": 36,
+      "overlap_codes": 288,
+      "revised_codes": 286
+    },
+    {
+      "frames": 135,
+      "seconds": 10.121815040998627,
+      "active_frames": 63,
+      "history_frames": 48,
+      "overlap_codes": 288,
+      "revised_codes": 277
+    }
+  ],
+  "audio_s": 5.6,
+  "generation_decode_s": 10.659172541985754,
+  "other_clause_attention_penalty": 3.0,
+  "bias_language": "en",
+  "final_frames_from_first": 0
+}

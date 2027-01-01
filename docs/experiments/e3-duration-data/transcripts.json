@@ -1,0 +1,12 @@
+{
+  "faster_whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "language": "ur",
+  "device": "cpu",
+  "compute_type": "int8",
+  "transcripts": {
+    "mixed-bias-3-shift-0": "آپ کی ملاکات تہو گیری please confirm your availability ملاکات دس پچکتی سمنٹ",
+    "mixed-bias-3-shift-6": "آپ کی ملکات تعلیتی please confirm your availability ملکات دس بجگردسمن",
+    "mixed-bias-3-shift-12": "آپ کی ملکات کیا آپ کی ملکات کیا ملکات کیا"
+  }
+}
