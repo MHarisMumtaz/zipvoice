@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a local Pakistani Urdu voice reference comparison with the full-grid and English-only rolling paths.
+
 - Measure closing Urdu clause frame transfers at a fixed total duration against a byte-identical English-only control.
 
 - Measure attention penalties that apply only to English-assigned frames, with Urdu-only and zero-penalty controls.

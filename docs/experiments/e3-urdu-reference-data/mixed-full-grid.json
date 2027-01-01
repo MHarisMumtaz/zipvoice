@@ -1,0 +1,19 @@
+{
+  "case": "mixed",
+  "variant": "full-grid",
+  "target_frames": 100,
+  "window_frames": 100,
+  "hop_frames": 100,
+  "max_history_frames": 0,
+  "steps": 12,
+  "schedule": null,
+  "schedule_setup_s": null,
+  "commits": [
+    {
+      "frames": 100,
+      "seconds": 2.2344567909894977
+    }
+  ],
+  "audio_s": 4.2,
+  "generation_decode_s": 2.6203107079782058
+}

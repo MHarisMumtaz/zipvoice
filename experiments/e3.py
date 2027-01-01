@@ -97,7 +97,12 @@ def run(args):
     model = OmniVoice.from_pretrained(
         str(args.model.resolve()), device_map="mps", dtype=torch.float16
     ).eval()
-    prompt = model.create_voice_clone_prompt(ref_audio=str(args.reference), ref_text=REFERENCE_TEXT)
+    reference_text = (
+        args.reference_transcript.read_text().strip() if args.reference_transcript else REFERENCE_TEXT
+    )
+    if not reference_text:
+        raise ValueError("Reference transcript is empty")
+    prompt = model.create_voice_clone_prompt(ref_audio=str(args.reference), ref_text=reference_text)
     config = OmniVoiceGenerationConfig(num_step=12)
     args.output.mkdir(parents=True, exist_ok=True)
     for case, fragments in CASES.items():
@@ -128,14 +133,22 @@ def run(args):
                 )
                 for penalty in args.penalties
             )
+        if args.full_grid_control:
+            variants = (("full-grid", None, None), *variants)
         for variant, attention, penalty in variants:
+            full_grid = variant == "full-grid"
             if args.final_frames_from_first is not None:
                 variant += f"-shift-{args.final_frames_from_first}"
             torch.manual_seed(42)
             started = time.perf_counter()
-            tokens, commits = generate_blocks(
-                model, task, config, 36, lookahead=36, history=48, text_attention=attention
-            )
+            if full_grid:
+                tokens = model._generate_iterative(task, config)[0]
+                torch.mps.synchronize()
+                commits = [{"frames": tokens.shape[-1], "seconds": time.perf_counter() - started}]
+            else:
+                tokens, commits = generate_blocks(
+                    model, task, config, 36, lookahead=36, history=48, text_attention=attention
+                )
             pcm = model._decode_and_post_process(tokens, task.ref_rms[0], config)
             if not np.isfinite(pcm).all() or not np.any(pcm):
                 raise RuntimeError("Invalid or silent waveform")
@@ -143,9 +156,9 @@ def run(args):
                 "case": case,
                 "variant": variant,
                 "target_frames": task.target_lens[0],
-                "window_frames": 72,
-                "hop_frames": 36,
-                "max_history_frames": 48,
+                "window_frames": task.target_lens[0] if full_grid else 72,
+                "hop_frames": task.target_lens[0] if full_grid else 36,
+                "max_history_frames": 0 if full_grid else 48,
                 "steps": config.num_step,
                 "schedule": plan if attention is not None else None,
                 "schedule_setup_s": schedule_setup_s if attention is not None else None,
@@ -155,7 +168,7 @@ def run(args):
             }
             if penalty is not None:
                 report["other_clause_attention_penalty"] = penalty
-            if args.bias_language is not None:
+            if args.bias_language is not None and attention is not None:
                 report["bias_language"] = args.bias_language
             if args.final_frames_from_first is not None:
                 report["final_frames_from_first"] = args.final_frames_from_first
@@ -170,6 +183,8 @@ if __name__ == "__main__":
     parser.add_argument("model", type=Path)
     parser.add_argument("reference", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--reference-transcript", type=Path)
+    parser.add_argument("--full-grid-control", action="store_true")
     parser.add_argument("--case", choices=CASES)
     parser.add_argument("--final-frames-from-first", type=int)
     parser.add_argument("--penalties", type=float, nargs="+", help="Run finite additive schedules")

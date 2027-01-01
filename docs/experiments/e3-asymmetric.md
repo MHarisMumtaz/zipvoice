@@ -37,3 +37,5 @@ Keep penalty 3 as the best English-only development candidate for native listeni
 Listening feedback on the penalty-3 mixed sample reported that the Urdu sounded English-accented. This is a qualitative observation from one sample. The listener did not report whether the minutes were correct. The experiment used the English synthetic reference from E0, so this observation cannot distinguish reference voice effects from effects of the rolling window or English-only bias.
 
 For the next listening comparison, use both the existing English reference and an authorized native Pakistani Urdu reference with its transcript. For each voice reference, compare the full-grid OmniVoice control with the same penalty-3 rolling schedule on identical prompts. Rate Urdu accent separately from whether the exact time and English phrase were spoken. The Urdu naturalness and exact-content gates remain open.
+
+The [Pakistani Urdu reference comparison](e3-urdu-reference.md) supplies both listening pairs and the speech screen.
