@@ -61,6 +61,8 @@ def run(args, raw_sink):
                 event = {
                     "acoustic_frames": prefix.shape[-1], "acoustic_commit_s": commit_s,
                     "decode_and_check_s": ready_s - commit_s, "final": final,
+                    "refinement_step_budget": (args.first_window_steps or args.steps)
+                    if not events else args.steps,
                 }
                 if chunk is not None:
                     gap = 0.0 if queued_until is None else max(0.0, ready_s - queued_until)
@@ -74,7 +76,10 @@ def run(args, raw_sink):
                 events.append(event)
 
             try:
-                generate_blocks(model, task, config, 36, lookahead=36, history=48, on_commit=on_commit)
+                generate_blocks(
+                    model, task, config, 36, lookahead=36, history=48, on_commit=on_commit,
+                    first_window_steps=args.first_window_steps,
+                )
                 complete = output.closed and len(output.emitted) == task.target_lens[0] * hop * 2
                 if not complete:
                     raise RuntimeError("Final flush did not emit the full raw waveform")
@@ -84,6 +89,7 @@ def run(args, raw_sink):
                 report = {
                     "case": case, "completed": complete, "sample_rate": rate,
                     "refinement_steps": args.steps,
+                    "first_window_steps": args.first_window_steps or args.steps,
                     "holdback_frames": args.holdback_frames, "max_pcm_drift_lsb": output.max_drift,
                     "minimum_observed_start_delay_s": minimum_start_delay(packets, rate),
                     "pcm_before_final_acoustic_commit": any(
@@ -103,6 +109,7 @@ if __name__ == "__main__":
     parser.add_argument("--reference-transcript", type=Path)
     parser.add_argument("--holdback-frames", type=int, default=16)
     parser.add_argument("--steps", type=int, default=12, help="Refinement steps per acoustic window")
+    parser.add_argument("--first-window-steps", type=int, help="Override steps in the opening acoustic window")
     parser.add_argument("--case", choices=CASES)
     parser.add_argument("--stdout-pcm", action="store_true", help="Send raw PCM to a player")
     args = parser.parse_args()
@@ -110,6 +117,8 @@ if __name__ == "__main__":
         parser.error("holdback must be between 0 and 199 codec frames")
     if not 1 <= args.steps <= 32:
         parser.error("steps must be between 1 and 32")
+    if args.first_window_steps is not None and not 1 <= args.first_window_steps <= 32:
+        parser.error("first window steps must be between 1 and 32")
     if args.stdout_pcm and not args.case:
         parser.error("--stdout-pcm requires selecting one --case")
     raw_sink = sys.stdout.buffer if args.stdout_pcm else None

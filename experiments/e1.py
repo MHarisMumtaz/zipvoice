@@ -20,7 +20,7 @@ from e0 import CASES, REFERENCE_TEXT
 
 def generate_blocks(
     model, task, config, block_frames, *, lookahead=0, history=None, text_attention=None,
-    on_commit=None,
+    on_commit=None, first_window_steps=None,
 ):
     target = task.target_lens[0]
     prepared = model._prepare_inference_inputs(
@@ -35,9 +35,16 @@ def generate_blocks(
     mask_id = model.config.audio_mask_id
     codes = model.config.num_audio_codebook
     penalty = torch.arange(codes, device=model.device).view(1, -1, 1) * config.layer_penalty_factor
-    steps = _get_time_steps(
+    steady_steps = _get_time_steps(
         t_start=0.0, t_end=1.0, num_step=config.num_step, t_shift=config.t_shift
     ).tolist()
+    opening_steps = steady_steps
+    if first_window_steps is not None:
+        if first_window_steps < 1:
+            raise ValueError("First window step count must be positive")
+        opening_steps = _get_time_steps(
+            t_start=0.0, t_end=1.0, num_step=first_window_steps, t_shift=config.t_shift
+        ).tolist()
     started = time.perf_counter()
     commits = []
     previous_end = 0
@@ -81,9 +88,10 @@ def generate_blocks(
         else:
             positions = None
 
+        steps = opening_steps if start == 0 else steady_steps
         total = remaining = active.numel()
         for step, (left, right) in enumerate(zip(steps, steps[1:])):
-            quota = remaining if step == config.num_step - 1 else min(
+            quota = remaining if step == len(steps) - 2 else min(
                 int(np.ceil(total * (right - left))), remaining
             )
             if not quota:

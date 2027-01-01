@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Allow a separate refinement budget for the opening acoustic window and verify that its committed PCM matches the fixed-step control.
+
 - Measure PCM delivery with lower refinement step budgets and report the extra startup buffer required by each recorded trace.
 
 - Emit guarded PCM prefixes from committed OmniVoice acoustic frames and verify them on synthetic-reference prompts.

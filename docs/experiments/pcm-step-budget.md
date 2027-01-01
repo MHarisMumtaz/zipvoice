@@ -27,3 +27,5 @@ done
 ```
 
 [Trace files](pcm-step-budget-data/) use the frozen [E0 model and environment](e0.md).
+
+The [split-budget experiment](pcm-first-window.md) preserves the original refinement budget for the first window and lowers it for subsequent windows.
