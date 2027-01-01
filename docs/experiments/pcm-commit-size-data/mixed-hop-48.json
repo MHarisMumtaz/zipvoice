@@ -1,0 +1,48 @@
+{
+  "case": "mixed",
+  "completed": true,
+  "sample_rate": 24000,
+  "refinement_steps": 8,
+  "first_window_steps": 12,
+  "window_frames": 72,
+  "hop_frames": 48,
+  "holdback_frames": 16,
+  "max_pcm_drift_lsb": 1,
+  "minimum_observed_start_delay_s": 0.1719461250165477,
+  "pcm_before_final_acoustic_commit": true,
+  "events": [
+    {
+      "acoustic_frames": 48,
+      "acoustic_commit_s": 1.7634281250066124,
+      "decode_and_check_s": 0.2384958749753423,
+      "final": false,
+      "refinement_step_budget": 12,
+      "pcm_offset": 0,
+      "pcm_samples": 30720,
+      "pcm_ready_s": 2.0019239999819547,
+      "simulated_gap_s": 0.0
+    },
+    {
+      "acoustic_frames": 96,
+      "acoustic_commit_s": 3.2686414170020726,
+      "decode_and_check_s": 0.18522870799642988,
+      "final": false,
+      "refinement_step_budget": 8,
+      "pcm_offset": 30720,
+      "pcm_samples": 46080,
+      "pcm_ready_s": 3.4538701249985024,
+      "simulated_gap_s": 0.1719461250165475
+    },
+    {
+      "acoustic_frames": 135,
+      "acoustic_commit_s": 4.576048166985856,
+      "decode_and_check_s": 0.19734670800971799,
+      "final": true,
+      "refinement_step_budget": 8,
+      "pcm_offset": 76800,
+      "pcm_samples": 52800,
+      "pcm_ready_s": 4.773394874995574,
+      "simulated_gap_s": 0.0
+    }
+  ]
+}

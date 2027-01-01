@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an experimental acoustic commit size option and measure its effect on the first PCM chunk and playback gaps.
+
 - Allow a separate refinement budget for the opening acoustic window and verify that its committed PCM matches the fixed-step control.
 
 - Measure PCM delivery with lower refinement step budgets and report the extra startup buffer required by each recorded trace.

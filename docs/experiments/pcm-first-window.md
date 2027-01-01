@@ -13,3 +13,5 @@ The first emitted chunk is stable under the split budget on this example. This r
 Run the prior PCM command with `--steps 8 --first-window-steps 12`. Use a fresh output directory for comparisons.
 
 Experimental version `v0.1.0-exp.26`. [Timing trace](pcm-first-window-data/mixed.json) · [Fixed-step controls](pcm-step-budget.md)
+
+The [larger-commit diagnostic](pcm-commit-size.md) keeps this refinement schedule and tests delivering more PCM in the opening chunk.

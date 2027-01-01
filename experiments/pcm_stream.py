@@ -17,6 +17,7 @@ from e1 import generate_blocks
 from pcm_output import PCMOutput, minimum_start_delay
 
 MAX_FRAMES = 200
+WINDOW_FRAMES = 72
 
 
 @torch.inference_mode()
@@ -77,7 +78,8 @@ def run(args, raw_sink):
 
             try:
                 generate_blocks(
-                    model, task, config, 36, lookahead=36, history=48, on_commit=on_commit,
+                    model, task, config, args.hop_frames, lookahead=WINDOW_FRAMES - args.hop_frames,
+                    history=48, on_commit=on_commit,
                     first_window_steps=args.first_window_steps,
                 )
                 complete = output.closed and len(output.emitted) == task.target_lens[0] * hop * 2
@@ -90,6 +92,7 @@ def run(args, raw_sink):
                     "case": case, "completed": complete, "sample_rate": rate,
                     "refinement_steps": args.steps,
                     "first_window_steps": args.first_window_steps or args.steps,
+                    "window_frames": WINDOW_FRAMES, "hop_frames": args.hop_frames,
                     "holdback_frames": args.holdback_frames, "max_pcm_drift_lsb": output.max_drift,
                     "minimum_observed_start_delay_s": minimum_start_delay(packets, rate),
                     "pcm_before_final_acoustic_commit": any(
@@ -110,6 +113,7 @@ if __name__ == "__main__":
     parser.add_argument("--holdback-frames", type=int, default=16)
     parser.add_argument("--steps", type=int, default=12, help="Refinement steps per acoustic window")
     parser.add_argument("--first-window-steps", type=int, help="Override steps in the opening acoustic window")
+    parser.add_argument("--hop-frames", type=int, default=36, help="Frames to commit per rolling window")
     parser.add_argument("--case", choices=CASES)
     parser.add_argument("--stdout-pcm", action="store_true", help="Send raw PCM to a player")
     args = parser.parse_args()
@@ -119,6 +123,8 @@ if __name__ == "__main__":
         parser.error("steps must be between 1 and 32")
     if args.first_window_steps is not None and not 1 <= args.first_window_steps <= 32:
         parser.error("first window steps must be between 1 and 32")
+    if not 1 <= args.hop_frames < WINDOW_FRAMES:
+        parser.error(f"hop must be between 1 and {WINDOW_FRAMES - 1} codec frames")
     if args.stdout_pcm and not args.case:
         parser.error("--stdout-pcm requires selecting one --case")
     raw_sink = sys.stdout.buffer if args.stdout_pcm else None
