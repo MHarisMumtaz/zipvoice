@@ -2,6 +2,8 @@
 
 Status: Pending | Candidate family: v0.2.0-exp.N
 
+[E2 rolling-window feasibility test](../experiments/e2.md)
+
 ## Objective
 Improve the measured Milestone 1 streaming candidate while retaining multilingual intelligibility, natural prosody and consented voice similarity. Discover and test training-free inference methods, with optional deterministic analytical weight edits. No fine-tuning, training, distillation, learned adapters/prompts or data-fitted weight updates.
 

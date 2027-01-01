@@ -1,4 +1,4 @@
-"""Screen the E1 outputs with a local multilingual ASR checkpoint."""
+"""Screen acoustic diffusion outputs with a local multilingual ASR checkpoint."""
 
 import argparse
 import json
@@ -23,11 +23,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
     parser.add_argument("runs", type=Path)
+    parser.add_argument("--blocks", nargs="+", type=int, default=[0, 24, 48])
     args = parser.parse_args()
     recognizer = WhisperModel(str(args.model), device="cpu", compute_type="int8", cpu_threads=4)
     results = {}
     for case in ("urdu", "mixed"):
-        for block in (0, 24, 48):
+        for block in args.blocks:
             stem = f"{case}-{block}"
             segments, _ = recognizer.transcribe(
                 read_pcm(args.runs / f"{stem}.wav"),

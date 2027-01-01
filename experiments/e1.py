@@ -1,4 +1,4 @@
-"""Full-text diagnostic for frozen OmniVoice acoustic blocks."""
+"""Full-text diagnostic for frozen OmniVoice acoustic blocks and rolling windows."""
 
 import argparse
 import json
@@ -18,7 +18,7 @@ from omnivoice.models.omnivoice import (
 from e0 import CASES, REFERENCE_TEXT
 
 
-def generate_blocks(model, task, config, block_frames):
+def generate_blocks(model, task, config, block_frames, *, lookahead=0, history=None):
     target = task.target_lens[0]
     prepared = model._prepare_inference_inputs(
         task.texts[0], target, task.ref_texts[0], task.ref_audio_tokens[0],
@@ -35,22 +35,39 @@ def generate_blocks(model, task, config, block_frames):
     ).tolist()
     started = time.perf_counter()
     commits = []
-    for start in range(0, target, block_frames):
-        end = min(start + block_frames, target)
+    previous_end = 0
+    start = 0
+    while start < target:
+        end = min(start + block_frames + lookahead, target)
+        commit_end = end if end == target else start + block_frames
+        context_start = 0 if history is None else max(0, start - history)
         prefix = ids[..., offset : offset + start].clone()
         active = ids[..., offset + start : offset + end]
-        visible = offset + end
+        overlap = max(0, previous_end - start)
+        previous_draft = active[..., :overlap].clone()
+        active.fill_(mask_id)
+        acoustic_length = end - context_start
+        active_start = start - context_start
+        visible = offset + acoustic_length
         batch = torch.full((2, codes, visible), mask_id, dtype=ids.dtype, device=model.device)
-        batch[0] = ids[0, :, :visible]
-        batch[1, :, :end] = ids[0, :, offset:visible]
+        batch[0, :, :offset] = ids[0, :, :offset]
+        batch[0, :, offset:] = ids[0, :, offset + context_start : offset + end]
+        batch[1, :, :acoustic_length] = batch[0, :, offset:]
         acoustic = torch.zeros((2, visible), dtype=torch.bool, device=model.device)
-        acoustic[0] = audio[0, :visible]
-        acoustic[1, :end] = True
+        acoustic[0, :offset] = audio[0, :offset]
+        acoustic[0, offset:] = True
+        acoustic[1, :acoustic_length] = True
         attention = torch.zeros((2, 1, visible, visible), dtype=torch.bool, device=model.device)
         attention[0] = True
-        attention[1, :, :end, :end] = True
-        diagonal = torch.arange(end, visible, device=model.device)
+        attention[1, :, :acoustic_length, :acoustic_length] = True
+        diagonal = torch.arange(acoustic_length, visible, device=model.device)
         attention[1, :, diagonal, diagonal] = True
+        if context_start:
+            positions = torch.arange(visible, device=model.device).repeat(2, 1)
+            positions[0, offset:] += context_start
+            positions[1] += context_start
+        else:
+            positions = None
 
         total = remaining = active.numel()
         for step, (left, right) in enumerate(zip(steps, steps[1:])):
@@ -59,10 +76,13 @@ def generate_blocks(model, task, config, block_frames):
             )
             if not quota:
                 break
-            logits = model(input_ids=batch, audio_mask=acoustic, attention_mask=attention).logits
+            logits = model(
+                input_ids=batch, audio_mask=acoustic, attention_mask=attention,
+                position_ids=positions,
+            ).logits
             predicted, confidence = model._predict_tokens_with_scoring(
-                logits[0:1, :, offset + start : visible].float(),
-                logits[1:2, :, start:end].float(),
+                logits[0:1, :, offset + active_start : visible].float(),
+                logits[1:2, :, active_start:acoustic_length].float(),
                 config,
             )
             confidence = _gumbel_sample(confidence - penalty, config.position_temperature)
@@ -71,15 +91,24 @@ def generate_blocks(model, task, config, block_frames):
             flat = active.flatten().clone()
             flat[chosen] = predicted.flatten()[chosen]
             active.copy_(flat.view_as(active))
-            batch[0, :, offset + start : visible] = active[0]
-            batch[1, :, start:end] = active[0]
+            batch[0, :, offset + active_start : visible] = active[0]
+            batch[1, :, active_start:acoustic_length] = active[0]
             remaining -= quota
 
         if not torch.equal(ids[..., offset : offset + start], prefix):
             raise RuntimeError("Previously committed acoustic frames changed")
         if (active == mask_id).any().item():
             raise RuntimeError("Unfilled acoustic token at commit")
-        commits.append({"frames": end, "seconds": time.perf_counter() - started})
+        commit = {"frames": commit_end, "seconds": time.perf_counter() - started}
+        if lookahead:
+            commit.update(
+                active_frames=end - start, history_frames=active_start,
+                overlap_codes=previous_draft.numel(),
+                revised_codes=int((active[..., :overlap] != previous_draft).sum().item()),
+            )
+        commits.append(commit)
+        previous_end = end
+        start = commit_end
     return ids[0, :, offset:], commits
 
 
@@ -96,11 +125,15 @@ def run(args):
         task = model._preprocess_all(text=text, voice_clone_prompt=prompt)
         if not 0 < task.target_lens[0] <= 200:
             raise ValueError("Prompt is outside the declared frame budget")
-        for block in (0, 24, 48):
+        settings = ((24, 24), (36, 36)) if args.rolling else ((0, 0), (24, 0), (48, 0))
+        for block, lookahead in settings:
             torch.manual_seed(42)
             started = time.perf_counter()
             if block:
-                tokens, commits = generate_blocks(model, task, config, block)
+                tokens, commits = generate_blocks(
+                    model, task, config, block,
+                    lookahead=lookahead, history=48 if args.rolling else None,
+                )
             else:
                 tokens = model._generate_iterative(task, config)[0]
                 torch.mps.synchronize()
@@ -117,7 +150,9 @@ def run(args):
                 "audio_s": audio.size / model.sampling_rate,
                 "total_s": time.perf_counter() - started,
             }
-            path = args.output / f"{case}-{block}"
+            if args.rolling:
+                report.update(window_frames=block + lookahead, max_history_frames=48)
+            path = args.output / f"{case}-{block + lookahead}"
             path.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n")
             sf.write(path.with_suffix(".wav"), audio, model.sampling_rate)
             print(json.dumps(report), flush=True)
@@ -128,4 +163,5 @@ if __name__ == "__main__":
     parser.add_argument("model", type=Path)
     parser.add_argument("reference", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--rolling", action="store_true", help="Run the E2 rolling window trials")
     run(parser.parse_args())

@@ -1,0 +1,36 @@
+{
+  "case": "mixed",
+  "block_frames": 36,
+  "steps": 12,
+  "target_frames": 135,
+  "commits": [
+    {
+      "frames": 36,
+      "seconds": 1.7105824580066837,
+      "active_frames": 72,
+      "history_frames": 0,
+      "overlap_codes": 0,
+      "revised_codes": 0
+    },
+    {
+      "frames": 72,
+      "seconds": 3.96100829198258,
+      "active_frames": 72,
+      "history_frames": 36,
+      "overlap_codes": 288,
+      "revised_codes": 286
+    },
+    {
+      "frames": 135,
+      "seconds": 5.939192499994533,
+      "active_frames": 63,
+      "history_frames": 48,
+      "overlap_codes": 288,
+      "revised_codes": 284
+    }
+  ],
+  "audio_s": 4.95,
+  "total_s": 6.239203874982195,
+  "window_frames": 72,
+  "max_history_frames": 48
+}

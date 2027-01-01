@@ -2,7 +2,7 @@
 
 Status: Pending
 
-Evidence: [E0 smoke run](../experiments/e0.md) compares the unchanged baselines and VoXtream3's incremental path on two development prompts. E1 and subsequent training-free OmniVoice experiments are pending.
+Evidence: [E0](../experiments/e0.md) compares the unchanged baselines and VoXtream3. [E1](../experiments/e1.md) and [E2](../experiments/e2.md) measured frozen strict blocks and rolling windows on full text. Both failed the content screen for incremental input. Further training-free experiments and continuous PCM verification remain pending.
 Milestones: [1](../milestones/MILESTONE-01.md), [2](../milestones/MILESTONE-02.md)
 Dependencies: [001](001-isolated-research-baseline.md), [002](002-streaming-contract-and-benchmarks.md)
 Supersedes: [006](006-adaptation-and-distillation.md)

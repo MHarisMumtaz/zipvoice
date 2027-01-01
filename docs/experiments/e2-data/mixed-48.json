@@ -1,0 +1,52 @@
+{
+  "case": "mixed",
+  "block_frames": 24,
+  "steps": 12,
+  "target_frames": 135,
+  "commits": [
+    {
+      "frames": 24,
+      "seconds": 1.392359249992296,
+      "active_frames": 48,
+      "history_frames": 0,
+      "overlap_codes": 0,
+      "revised_codes": 0
+    },
+    {
+      "frames": 48,
+      "seconds": 2.9932123750040773,
+      "active_frames": 48,
+      "history_frames": 24,
+      "overlap_codes": 192,
+      "revised_codes": 187
+    },
+    {
+      "frames": 72,
+      "seconds": 4.853503958001966,
+      "active_frames": 48,
+      "history_frames": 48,
+      "overlap_codes": 192,
+      "revised_codes": 189
+    },
+    {
+      "frames": 96,
+      "seconds": 6.591778250003699,
+      "active_frames": 48,
+      "history_frames": 48,
+      "overlap_codes": 192,
+      "revised_codes": 189
+    },
+    {
+      "frames": 135,
+      "seconds": 8.413469958002679,
+      "active_frames": 39,
+      "history_frames": 48,
+      "overlap_codes": 192,
+      "revised_codes": 181
+    }
+  ],
+  "audio_s": 4.57,
+  "total_s": 8.769149875006406,
+  "window_frames": 48,
+  "max_history_frames": 48
+}

@@ -1,0 +1,36 @@
+{
+  "case": "urdu",
+  "block_frames": 24,
+  "steps": 12,
+  "target_frames": 89,
+  "commits": [
+    {
+      "frames": 24,
+      "seconds": 2.1405811249860562,
+      "active_frames": 48,
+      "history_frames": 0,
+      "overlap_codes": 0,
+      "revised_codes": 0
+    },
+    {
+      "frames": 48,
+      "seconds": 3.7542139169818256,
+      "active_frames": 48,
+      "history_frames": 24,
+      "overlap_codes": 192,
+      "revised_codes": 188
+    },
+    {
+      "frames": 89,
+      "seconds": 5.794204124977114,
+      "active_frames": 41,
+      "history_frames": 48,
+      "overlap_codes": 192,
+      "revised_codes": 191
+    }
+  ],
+  "audio_s": 3.76,
+  "total_s": 6.296643125009723,
+  "window_frames": 48,
+  "max_history_frames": 48
+}

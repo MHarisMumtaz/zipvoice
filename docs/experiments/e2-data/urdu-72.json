@@ -1,0 +1,28 @@
+{
+  "case": "urdu",
+  "block_frames": 36,
+  "steps": 12,
+  "target_frames": 89,
+  "commits": [
+    {
+      "frames": 36,
+      "seconds": 1.5206379580195062,
+      "active_frames": 72,
+      "history_frames": 0,
+      "overlap_codes": 0,
+      "revised_codes": 0
+    },
+    {
+      "frames": 89,
+      "seconds": 3.208358333009528,
+      "active_frames": 53,
+      "history_frames": 36,
+      "overlap_codes": 288,
+      "revised_codes": 283
+    }
+  ],
+  "audio_s": 3.76,
+  "total_s": 3.3603962500055786,
+  "window_frames": 72,
+  "max_history_frames": 48
+}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Implement and measure two frozen rolling acoustic windows with bounded committed context and preserved position indices.
+
 - Measure two frozen OmniVoice acoustic block schedules against the original full-grid control on Urdu and Urdu-English development prompts.
 
 - Complete the E0 development smoke comparison and verify local Urdu and English phonemization with VoXtream3's existing eSpeak NG library.
